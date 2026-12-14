@@ -10,28 +10,21 @@ section "BUILD EVERY CUTEFISH COMPONENT + ALL OPTIONAL APPS"
 pkg-config --exists cutefish-ghostty-vt || die "Run 11-build-ghostty-vt.sh first."
 [[ "$BUILD_ALL_APPS" == "1" ]] || die "BUILD_ALL_APPS is not 1. This profile is intended to build every upstream component."
 
-REPOS=(
-    cutefish-toolkit
-    cutefish-framework
-    qt-plugins
-    icons
-    cutefish-core
-    cutefish-dm
-    filemanager
-    terminal
-    xdg-desktop-portal-cutefish
-    settings
-    system-monitor
-    text-editor
-    video-player
-    calendar
-    calculator
-    clock
-    disk-utility
-    preview
-    cutefish-compositor
-    wallpapers
-)
+REPOS=(cutefish-toolkit cutefish-framework)
+if [[ "$BUILD_ALL_APPS" == "1" ]]; then
+    REPOS+=(qt-plugins)
+fi
+REPOS+=(icons cutefish-core)
+if [[ "$BUILD_CUTEFISH_DM" == "1" ]]; then
+    REPOS+=(cutefish-dm)
+fi
+REPOS+=(filemanager terminal xdg-desktop-portal-cutefish settings)
+if [[ "$BUILD_ALL_APPS" == "1" ]]; then
+    REPOS+=(system-monitor text-editor video-player calendar calculator clock
+            disk-utility preview)
+fi
+REPOS+=(cutefish-compositor wallpapers)
+
 mkdir -p "$CUTEFISH_SRC_DIR/build"
 cd "$CUTEFISH_SRC_DIR"
 printf 'Build jobs      : %s (nproc=%s)\n' "$BUILD_JOBS" "$NPROC_JOBS"
@@ -44,7 +37,7 @@ for repo in "${REPOS[@]}"; do
     [[ -f "$repo/CMakeLists.txt" ]] || die "Missing CMakeLists.txt in $repo. Re-run 09-clone-upstream.sh."
     build_dir="build/$repo"
     section "CONFIGURE / BUILD / TEST / INSTALL: $repo"
-    cmake -S "$repo" -B "$build_dir" \
+    cmake -S "$repo" -B "$build_dir" -G Ninja \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_TESTING="$BUILD_TESTING"

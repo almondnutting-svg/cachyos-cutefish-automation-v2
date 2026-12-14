@@ -38,7 +38,7 @@ All 21 repositories named in the current upstream build guide:
 20. `system-monitor`
 21. `cutefish-computer-use` (Rust/Cargo MCP component)
 
-The CMake build order follows the upstream guide. Each repository is configured, built, optionally tested, and installed before the next repository is configured. `cutefish-computer-use` is built with Cargo after the CMake components.
+The CMake build order follows the current upstream guide. Each repository is configured with Ninja, built, optionally tested, and installed before the next repository is configured. `BUILD_CUTEFISH_DM`, `BUILD_ALL_APPS`, and `BUILD_COMPUTER_USE` now control cloning/building of their respective optional components. `cutefish-computer-use` is built with Cargo after the CMake components.
 
 ## Parallel build policy
 
@@ -84,8 +84,8 @@ Open terminal/TTY, install Git if not already present, then clone this automatio
 ```bash
 sudo pacman -Syu --needed git
 
-git clone https://github.com/USERNAME/cachyos-cutefish-automation.git
-cd cachyos-cutefish-automation
+git clone https://github.com/almondnutting-svg/cachyos-cutefish-automation-v2.git
+cd cachyos-cutefish-automation-v2
 chmod +x scripts/*.sh
 ```
 
@@ -119,7 +119,7 @@ Do not batch the commands into one terminal paste. A failure should be inspected
 
 ## Display manager
 
-The profile compiles and installs `cutefish-dm` **and** installs SDDM. The default `DISPLAY_MANAGER="sddm"` keeps SDDM active, then you choose **Cutefish (Wayland)** from the SDDM session selector. To switch to the Cutefish login screen, edit `config/build.conf` to `DISPLAY_MANAGER="cutefish-dm"` and rerun `13-configure-services.sh`. Do not enable both display managers simultaneously.
+With the default `BUILD_CUTEFISH_DM="1"`, the profile compiles and installs `cutefish-dm` **and** installs SDDM. The default `DISPLAY_MANAGER="sddm"` keeps SDDM active, then you choose **Cutefish (Wayland)** from the SDDM session selector. To switch to the Cutefish login screen, edit `config/build.conf` to `DISPLAY_MANAGER="cutefish-dm"` and rerun `13-configure-services.sh`. Do not enable both display managers simultaneously.
 
 ## Logs and backups
 
@@ -145,7 +145,7 @@ libghostty-vt is not rebuilt automatically. Upstream says to rebuild it only whe
 - All installed Cutefish CMake components use `/usr` as install prefix; upstream states other prefixes do not work because the compositor/session starts trusted programs by `/usr/bin` paths.
 - Zig `0.17.1` and libghostty-vt `1.0.1` downloads are checked with the upstream-published Minisign public keys.
 - The Debian-specific Cargo offline config is temporarily moved while compiling `cutefish-computer-use` on CachyOS, then restored even if the build exits with an error.
-- The build script sets `BUILD_TESTING=ON` and installs `gtest`, beyond the upstream guide's normal `OFF` default.
+- The build script sets `BUILD_TESTING=ON` and installs `gtest`, beyond the upstream guide's normal `OFF` default. Ninja is explicitly selected as the CMake generator.
 - The module checker is deliberately strict. If a module is missing, use `sudo pacman -Fy` and `pacman -F <module>.pc` to find the Arch package that owns it before starting the expensive build.
 - NetworkManager and Bluetooth are enabled by the service script. PipeWire/WirePlumber user services are socket/user-session managed by the installed packages.
 - The scripts do not automatically reboot, select a Wayland session, or launch a GUI service in the current TTY.

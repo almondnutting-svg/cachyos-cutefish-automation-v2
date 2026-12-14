@@ -16,9 +16,18 @@ fi
 REPOS=(
     cutefish-toolkit cutefish-framework cutefish-core cutefish-compositor
     filemanager icons wallpapers settings terminal xdg-desktop-portal-cutefish
-    cutefish-dm qt-plugins text-editor video-player calendar calculator clock
-    disk-utility preview system-monitor cutefish-computer-use
 )
+if [[ "$BUILD_CUTEFISH_DM" == "1" ]]; then
+    REPOS+=(cutefish-dm)
+fi
+if [[ "$BUILD_ALL_APPS" == "1" ]]; then
+    REPOS+=(qt-plugins text-editor video-player calendar calculator clock
+            disk-utility preview system-monitor)
+fi
+if [[ "$BUILD_COMPUTER_USE" == "1" ]]; then
+    REPOS+=(cutefish-computer-use)
+fi
+
 cd "$CUTEFISH_SRC_DIR"
 for repo in "${REPOS[@]}"; do
     if [[ -d "$repo/.git" ]]; then
